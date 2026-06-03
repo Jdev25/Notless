@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotLess - Panel de Trabajo Principal</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary: #0f172a;
+            --bg-main: #090d16;
+            --bg-card: #131c2e;
+            --text-dark: #f8fafc;
+            --text-light: #94a3b8;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --border: #1e293b;
+            --sidebar-width: 260px;
+            --input-bg: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navegación Lateral */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--secondary);
+            color: white;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            padding: 2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            z-index: 100;
+            border-right: 1px solid var(--border);
+        }
+
+        .brand {
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 1rem;
+        }
+
+        .brand h2 {
+            font-size: 1.6rem;
+            color: #38bdf8;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.2rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .nav-link.active {
+            background-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Espacio de Trabajo Principal */
+        main {
+            margin-left: var(--sidebar-width);
+            padding: 2.5rem;
+            width: calc(100% - var(--sidebar-width));
+            max-width: 1400px;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Banner Superior Informativo */
+        .top-bar {
+            background: var(--bg-card);
+            padding: 1.5rem 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--primary);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .top-bar-info h1 {
+            font-size: 1.75rem;
+            color: var(--text-dark);
+        }
+
+        .top-bar-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .team-badge {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        /* Tarjetas de Contenedores */
+        .card {
+            background: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            color: var(--text-dark);
+            margin-bottom: 1.25rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Pasaporte Laboral Visual Card UI */
+        .passport-badge {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0b0f19 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 480px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .passport-header {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .passport-avatar {
+            width: 60px;
+            height: 60px;
+            background: #38bdf8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #0f172a;
+        }
+
+        .passport-meta h4 { font-size: 1.15rem; color: white; }
+        .passport-meta p { font-size: 0.8rem; color: #38bdf8; font-weight: 600; text-transform: uppercase;}
+
+        .badge-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem; }
+        .badge-pill {
+            background: rgba(255,255,255,0.08);
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            color: #cbd5e1;
+        }
+        .badge-pill.verified { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: #34d399; }
+        .badge-pill.tech { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+
+        /* Espacio de proyectos simulado dentro del pasaporte */
+        .passport-portfolio {
+            margin-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 1rem;
+        }
+        .portfolio-grid-mini {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .portfolio-item-mini {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+        }
+        .portfolio-item-mini span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.65rem;
+        }
+
+        /* Formularios e Inputs */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.35rem; font-size: 0.85rem; font-weight: 600; color: var(--text-light); }
+        .form-control {
+            width: 100%; padding: 0.6rem 0.8rem; border-radius: 0.375rem;
+            border: 1px solid var(--border); font-size: 0.9rem; outline: none;
+            background-color: var(--input-bg); color: var(--text-dark);
+        }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.25); }
+
+        select.form-control option {
+            background-color: var(--bg-card);
+            color: var(--text-dark);
+        }
+
+        /* Grids y Layouts Flexibles */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+        .matching-layout { display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; }
+        
+        /* Lista de Vacantes */
+        .vacancies-list { display: flex; flex-direction: column; gap: 1rem; }
+        .vacancy-card {
+            background: #131c2e; padding: 1.5rem; border-radius: 0.5rem; 
+            border: 1px solid var(--border); border-top: 4px solid var(--primary);
+            transition: transform 0.2s ease;
+        }
+        .vacancy-card:hover { transform: translateY(-2px); }
+        
+        .matching-bar-container { background: #1e293b; border-radius: 1rem; height: 8px; overflow: hidden; margin-top: 0.5rem; }
+        .matching-bar { background: var(--accent-green); height: 100%; }
+
+        /* Panel Lateral de Analíticas Estudiante */
+        .stat-box {
+            background: #131c2e;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .stat-number { font-size: 1.75rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem; }
+
+        @media (max-width: 1100px) {
+            .matching-layout { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 992px) {
+            aside { width: 70px; padding: 1.5rem 0.5rem; align-items: center; }
+            .brand h2, .brand p, .nav-link span { display: none; }
+            main { margin-left: 70px; width: calc(100% - 70px); padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand">
+            <h2>NotLess</h2>
+            <p>Ecosistema Laboral Junior</p>
+        </div>
+        <ul class="nav-menu">
+            <li><a class="nav-link active" onclick="switchView('pasaporte-view', this)"><span>Pasaporte Laboral</span></a></li>
+            <li><a class="nav-link" onclick="switchView('matching-view', this)"><span>Ofertas y Matching</span></a></li>
+        </ul>
+    </aside>
+
+    <main>
+        <div class="top-bar">
+            <div class="top-bar-info">
+                <h1 id="view-title">Modulo Pasaporte Laboral</h1>
+                <p id="view-desc">Prototipo interactivo en tiempo real del perfil dinamico por competencias.</p>
+            </div>
+            <div class="team-badge">USB Cali - Facultad de Ingenieria</div>
+        </div>
+
+        <div id="pasaporte-view" class="view-section active">
+            <div class="features-grid" style="grid-template-columns: 1fr 1fr;">
+                
+                <div class="card">
+                    <div class="card-title">Formulario Onboarding de Competencias</div>
+                    
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Nombre y Apellido</label>
+                            <input type="text" class="form-control" id="form-name" value="Janner Alexander Garcia" oninput="updatePassport()">
+                        </div>
+                        <div class="form-group">
+                            <label>Rol / Programa Academico</label>
+                            <input type="text" class="form-control" id="form-role" value="Multimedia Engineering Student" oninput="updatePassport()">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Habilidad Blanda Destacada</label>
+                            <select class="form-control" id="form-skill" onchange="updatePassport()">
+                                <option value="Resolucion de Problemas Complejos">Resolucion de Problemas Complejos</option>
+                                <option value="Trabajo Colectivo y Sincronizacion">Trabajo Colectivo y Sincronizacion</option>
+                                <option value="Adaptabilidad y Aprendizaje Agil">Adaptabilidad y Aprendizaje Agil</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Disponibilidad / Preferencia</label>
+                            <select class="form-control" id="form-mod" onchange="updatePassport()">
+                                <option value="Remoto Completo">Remoto Completo</option>
+                                <option value="Hibrido (Cali, Valle)">Hibrido (Cali, Valle)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Herramienta Tecnica Principal</label>
+                            <input type="text" class="form-control" id="form-tech1" value="Unity / C#" oninput="updatePassport()">
+                        </div>
+                        <div class="form-group">
+                            <label>Herramienta Tecnica Secundaria</label>
+                            <input type="text" class="form-control" id="form-tech2" value="Blender" oninput="updatePassport()">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 0.5rem; background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 0.5rem; border: 1px dashed var(--border);">
+                        <p style="font-size: 0.8rem; color: var(--text-light);">Nota de Desarrollo: Los campos anteriores estructuran metadatos limpios que eliminan la necesidad de parsear archivos PDF o procesar CVs desorganizados.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="display:flex; flex-direction:column; justify-content:flex-start;">
+                    <div class="card-title" style="text-align:center; display:block; margin-bottom: 2rem;">Vista Previa en Tiempo Real para Reclutadores</div>
+                    
+                    <div class="passport-badge">
+                        <div class="passport-header">
+                            <div class="passport-avatar" id="pass-avatar">JG</div>
+                            <div class="passport-meta">
+                                <h4 id="pass-name">Janner Alexander Garcia</h4>
+                                <p id="pass-role">Multimedia Engineering Student</p>
+                            </div>
+                        </div>
+                        
+                        <div style="font-size:0.85rem; margin-bottom:0.8rem;">
+                            <span style="color:#64748b; display:block; font-size:0.7rem; font-weight: 700;">APTITUD CORE:</span>
+                            <span id="pass-skill" style="font-weight:600; color:#e2e8f0;">Resolucion de Problemas Complejos</span>
+                        </div>
+                        
+                        <div style="font-size:0.85rem; margin-bottom:1rem;">
+                            <span style="color:#64748b; display:block; font-size:0.7rem; font-weight: 700;">ENTORNO PREFERENTE:</span>
+                            <span id="pass-mod" style="font-weight:600; color:#e2e8f0;">Remoto Completo</span>
+                        </div>
+
+                        <div style="font-size:0.85rem; margin-bottom:1rem;">
+                            <span style="color:#64748b; display:block; font-size:0.7rem; font-weight: 700;">STACK TECNICO EVALUADO:</span>
+                            <div class="badge-tags" id="pass-tech-tags">
+                                <span class="badge-pill tech" id="pass-t1">Unity / C#</span>
+                                <span class="badge-pill tech" id="pass-t2">Blender</span>
+                            </div>
+                        </div>
+
+                        <div class="passport-portfolio">
+                            <span style="color:#64748b; display:block; font-size:0.7rem; font-weight: 700; margin-bottom: 0.2rem;">PROYECTOS ACADEMICOS VERIFICADOS:</span>
+                            <div class="portfolio-grid-mini">
+                                <div class="portfolio-item-mini">
+                                    <strong>Proyecto Eden</strong>
+                                    <span>Arquitectura de Red y Gameplay</span>
+                                </div>
+                                <div class="portfolio-item-mini">
+                                    <strong>Master Plan Urbano</strong>
+                                    <span>Postproduccion e Ilustracion</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top:1.25rem;">
+                            <span style="color:#64748b; display:block; font-size:0.7rem; font-weight: 700; margin-bottom:0.3rem;">INSIGNIAS DE PLATAFORMA (BADGES):</span>
+                            <div class="badge-tags">
+                                <span class="badge-pill verified">Onboarding Completado</span>
+                                <span class="badge-pill verified">Validacion Universitaria</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div id="matching-view" class="view-section">
+            <div class="matching-layout">
+                
+                <div class="vacancies-list">
+                    <div class="card" style="margin-bottom: 0; padding: 1.5rem;">
+                        <h3 style="font-size: 1.1rem; color: var(--text-dark);">Oportunidades Compatibles con tu Nivel Junior</h3>
+                    </div>
+
+                    <div class="vacancy-card">
+                        <div style="display:flex; justify-content:space-between; align-items:start;">
+                            <div>
+                                <h4 style="color:var(--text-dark); font-size: 1.1rem;">Junior Unity / Frontend Trainee</h4>
+                                <p style="font-size:0.8rem; color:var(--text-light); margin-top:0.2rem;">Estudio de Videojuegos - Cali, Colombia</p>
+                            </div>
+                            <span style="color: var(--accent-green); background: rgba(16,185,129,0.1); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.8rem; font-weight: bold;">Alta Afinidad</span>
+                        </div>
+                        <p style="font-size:0.85rem; margin-top:0.8rem; color:var(--text-light);">
+                            <strong>Fase Inicial Remunerada:</strong> Evaluacion practica obligatoria de 15 dias para validar integracion de scripts y layouts.
+                            <br><strong>Compensacion Base:</strong> $1.800.000 COP
+                        </p>
+                        <div style="margin-top:1rem;">
+                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600;">
+                                <span style="color:var(--text-light);">Compatibilidad de Atributos</span>
+                                <span style="color:var(--accent-green)">94% Match</span>
+                            </div>
+                            <div class="matching-bar-container"><div class="matching-bar" style="width:94%;"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="vacancy-card" style="border-top-color: var(--accent-orange);">
+                        <div style="display:flex; justify-content:space-between; align-items:start;">
+                            <div>
+                                <h4 style="color:var(--text-dark); font-size: 1.1rem;">Diseñador Generalista 3D e Interactivos</h4>
+                                <p style="font-size:0.8rem; color:var(--text-light); margin-top:0.2rem;">Agencia Digital Integradora - Remoto</p>
+                            </div>
+                            <span style="color: var(--accent-orange); background: rgba(245,158,11,0.1); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.8rem; font-weight: bold;">Media Afinidad</span>
+                        </div>
+                        <p style="font-size:0.85rem; margin-top:0.8rem; color:var(--text-light);">
+                            <strong>Fase Inicial Remunerada:</strong> Prueba tecnica orientada al modelado optimo de assets de bajo poligonaje y texturizado basico.
+                            <br><strong>Compensacion Base:</strong> $2.000.000 COP
+                        </p>
+                        <div style="margin-top:1rem;">
+                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600;">
+                                <span style="color:var(--text-light);">Compatibilidad de Atributos</span>
+                                <span style="color:var(--accent-orange)">78% Match</span>
+                            </div>
+                            <div class="matching-bar-container"><div class="matching-bar" style="width:78%; background-color: var(--accent-orange);"></div></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div>
+                    <div class="card" style="padding: 1.5rem;">
+                        <div class="card-title" style="font-size: 1rem; margin-bottom: 1rem;">Metricas del Estudiante</div>
+                        
+                        <div class="stat-box">
+                            <div class="stat-number">2</div>
+                            <div class="stat-label">Postulaciones Automatizadas</div>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-number">1</div>
+                            <div class="stat-label">Pruebas Tecnicas en Curso</div>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-number">14</div>
+                            <div class="stat-label">Vistas de Perfil (Empresas)</div>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <span style="font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Algoritmo activo de emparejamiento</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function switchView(viewId, element) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active');
+            element.classList.add('active');
+
+            const t = document.getElementById('view-title');
+            const d = document.getElementById('view-desc');
+
+            if(viewId==='pasaporte-view'){ 
+                t.innerText="Modulo Pasaporte Laboral"; 
+                d.innerText="Prototipo interactivo en tiempo real del perfil dinamico por competencias.";
+            }
+            else if(viewId==='matching-view'){ 
+                t.innerText="Algoritmo de Matching Centralizado"; 
+                d.innerText="Simulacion de coincidencia en 2 segundos basada en el stack y disponibilidad del estudiante.";
+            }
+        }
+
+        function updatePassport() {
+            const name = document.getElementById('form-name').value || "Nombre Completo";
+            const role = document.getElementById('form-role').value || "Especialidad";
+            const skill = document.getElementById('form-skill').value;
+            const mod = document.getElementById('form-mod').value;
+            const t1 = document.getElementById('form-tech1').value || "N/A";
+            const t2 = document.getElementById('form-tech2').value || "N/A";
+
+            document.getElementById('pass-name').innerText = name;
+            document.getElementById('pass-role').innerText = role;
+            document.getElementById('pass-skill').innerText = skill;
+            document.getElementById('pass-mod').innerText = mod;
+            document.getElementById('pass-t1').innerText = t1;
+            document.getElementById('pass-t2').innerText = t2;
+
+            const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('pass-avatar').innerText = initials || "NL";
+        }
+    </script>
+</body>
+</html>
